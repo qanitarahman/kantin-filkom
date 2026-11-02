@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Penjual\MenuController;
 use App\Http\Middleware\EnsurePeran;
 use App\Models\Akun;
 use Illuminate\Support\Facades\Auth;
@@ -49,4 +50,10 @@ Route::middleware(['auth', EnsurePeran::class . ':' . Akun::PERAN_MAHASISWA])
 Route::middleware(['auth', EnsurePeran::class . ':' . Akun::PERAN_PENJUAL])
     ->prefix('penjual')->name('penjual.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'penjual'])->name('dashboard');
+
+        // Kelola menu (UI-09): satu halaman, tiga tombol Tambah / Ubah / Hapus
+        Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
+        Route::post('/menu', [MenuController::class, 'store'])->name('menu.store');
+        Route::post('/menu/{idMenu}/ubah', [MenuController::class, 'update'])->whereNumber('idMenu')->name('menu.update');
+        Route::post('/menu/{idMenu}/hapus', [MenuController::class, 'destroy'])->whereNumber('idMenu')->name('menu.destroy');
     });
