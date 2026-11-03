@@ -3,20 +3,23 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Penjual\AntreanController;
 use App\Http\Controllers\Penjual\MenuController;
+use App\Http\Controllers\Penjual\PesananMasukController;
 use App\Http\Middleware\EnsurePeran;
 use App\Models\Akun;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 // Halaman awal: arahkan sesuai status login dan peran
+// (UI-14: penjual yang berhasil login membuka Pesanan Masuk)
 Route::get('/', function () {
     if (! Auth::check()) {
         return redirect()->route('login');
     }
 
     return redirect()->route(
-        Auth::user()->peran === Akun::PERAN_PENJUAL ? 'penjual.dashboard' : 'mahasiswa.dashboard'
+        Auth::user()->peran === Akun::PERAN_PENJUAL ? 'penjual.pesanan.index' : 'mahasiswa.dashboard'
     );
 });
 
@@ -49,9 +52,21 @@ Route::middleware(['auth', EnsurePeran::class . ':' . Akun::PERAN_MAHASISWA])
 // Area Penjual Kantin
 Route::middleware(['auth', EnsurePeran::class . ':' . Akun::PERAN_PENJUAL])
     ->prefix('penjual')->name('penjual.')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'penjual'])->name('dashboard');
+        // Pesanan Masuk (UI-02, UC-02)
+        Route::get('/pesanan', [PesananMasukController::class, 'index'])->name('pesanan.index');
+        Route::get('/pesanan/daftar', [PesananMasukController::class, 'daftar'])->name('pesanan.daftar');
+        Route::post('/pesanan/item/{idItem}/status', [PesananMasukController::class, 'tandaiItem'])->whereNumber('idItem')->name('pesanan.item');
+        Route::post('/pesanan/{idPesanan}/terima', [PesananMasukController::class, 'terima'])->whereNumber('idPesanan')->name('pesanan.terima');
 
-        // Kelola menu (UI-09): satu halaman, tiga tombol Tambah / Ubah / Hapus
+        // Antrean (UI-10), Kelola Status (UI-04), Konfirmasi Pengambilan (UI-07)
+        Route::get('/antrean', [AntreanController::class, 'index'])->name('antrean.index');
+        Route::get('/antrean/{idPesanan}', [AntreanController::class, 'kelola'])->whereNumber('idPesanan')->name('antrean.kelola');
+        Route::post('/antrean/{idPesanan}/status', [AntreanController::class, 'ubahStatus'])->whereNumber('idPesanan')->name('antrean.status');
+        Route::get('/antrean/{idPesanan}/pengambilan', [AntreanController::class, 'pengambilan'])->whereNumber('idPesanan')->name('antrean.pengambilan');
+        Route::post('/antrean/{idPesanan}/pembayaran', [AntreanController::class, 'konfirmasiPembayaran'])->whereNumber('idPesanan')->name('antrean.pembayaran');
+        Route::post('/antrean/{idPesanan}/ambil', [AntreanController::class, 'konfirmasiPengambilan'])->whereNumber('idPesanan')->name('antrean.ambil');
+
+        // Kelola menu (UI-09)
         Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
         Route::post('/menu', [MenuController::class, 'store'])->name('menu.store');
         Route::post('/menu/{idMenu}/ubah', [MenuController::class, 'update'])->whereNumber('idMenu')->name('menu.update');

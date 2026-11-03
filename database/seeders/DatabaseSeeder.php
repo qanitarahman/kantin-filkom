@@ -7,9 +7,11 @@ use App\Models\ItemPesanan;
 use App\Models\Kantin;
 use App\Models\Mahasiswa;
 use App\Models\Menu;
+use App\Models\Pembayaran;
 use App\Models\PenjualKantin;
 use App\Models\Pesanan;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Data contoh. Aman dijalankan berulang kali (tidak membuat data ganda).
@@ -67,28 +69,102 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // --- Satu pesanan contoh berstatus "Menunggu Verifikasi" ---
-        $nomor = 'PSN-' . now()->format('Ymd') . '-0001';
+        // --- Pesanan contoh di berbagai tahap (untuk tes Pesanan Masuk, Antrean, Pengambilan) ---
+        $bukti = $this->siapkanBukti();
+        $tgl = now()->format('Ymd');
 
-        if (! Pesanan::where('nomorPesanan', $nomor)->exists()) {
+        // 1) Menunggu Verifikasi (item belum diperiksa) -> halaman Pesanan Masuk
+        $this->buatPesanan("PSN-{$tgl}-0001", $mahasiswa, $kantin, Pesanan::MENUNGGU_VERIFIKASI,
+            [[$menus['Nasi Ayam Geprek'], 2], [$menus['Es Teh Manis'], 1]],
+            ItemPesanan::BELUM_DIPERIKSA, Pembayaran::CASH, null, 5);
+
+        // 2) Diterima, Cash -> bisa "Ubah ke Diproses"
+        $this->buatPesanan("PSN-{$tgl}-0002", $mahasiswa, $kantin, Pesanan::DITERIMA,
+            [[$menus['Mie Goreng'], 1], [$menus['Es Teh Manis'], 1]],
+            ItemPesanan::TERSEDIA, Pembayaran::CASH, null, 25);
+
+        // 3) Diproses, QRIS dengan bukti -> bisa "Ubah ke Selesai"
+        $this->buatPesanan("PSN-{$tgl}-0003", $mahasiswa, $kantin, Pesanan::DIPROSES,
+            [[$menus['Nasi Ayam Geprek'], 1]],
+            ItemPesanan::TERSEDIA, Pembayaran::QRIS, $bukti, 35);
+
+        // 4) Selesai, QRIS dengan bukti -> tes Konfirmasi Pembayaran lalu Pengambilan
+        $this->buatPesanan("PSN-{$tgl}-0004", $mahasiswa, $kantin, Pesanan::SELESAI,
+            [[$menus['Mie Goreng'], 2]],
+            ItemPesanan::TERSEDIA, Pembayaran::QRIS, $bukti, 50);
+
+        // 5) Selesai, Cash -> tes Konfirmasi Pembayaran tunai lalu Pengambilan
+        $this->buatPesanan("PSN-{$tgl}-0005", $mahasiswa, $kantin, Pesanan::SELESAI,
+            [[$menus['Es Teh Manis'], 2], [$menus['Nasi Ayam Geprek'], 1]],
+            ItemPesanan::TERSEDIA, Pembayaran::CASH, null, 45);
+    }
+
+    /**
+     * Membuat pesanan beserta item dan pembayaran bila belum ada (berdasarkan nomor pesanan).
+     *
+     * @param  array<int, array{0: Menu, 1: int}>  $item
+     */
+    private function buatPesanan(
+        string $nomor,
+        Mahasiswa $mahasiswa,
+        Kantin $kantin,
+        string $status,
+        array $item,
+        string $statusItem,
+        ?string $metode,
+        ?string $bukti,
+        int $menitLalu,
+    ): Pesanan {
+        $pesanan = Pesanan::where('nomorPesanan', $nomor)->first();
+
+        if (! $pesanan) {
             $pesanan = Pesanan::create([
                 'nomorPesanan' => $nomor,
                 'idMahasiswa' => $mahasiswa->idMahasiswa,
                 'idKantin' => $kantin->idKantin,
-                'status' => Pesanan::MENUNGGU_VERIFIKASI,
+                'waktuPesan' => now()->subMinutes($menitLalu),
+                'status' => $status,
                 'totalHarga' => 0,
             ]);
 
-            foreach ([['Nasi Ayam Geprek', 2], ['Es Teh Manis', 1]] as [$nama, $jumlah]) {
+            foreach ($item as [$menu, $jumlah]) {
                 ItemPesanan::create([
                     'idPesanan' => $pesanan->idPesanan,
-                    'idMenu' => $menus[$nama]->idMenu,
+                    'idMenu' => $menu->idMenu,
                     'jumlah' => $jumlah,
-                    'hargaSatuan' => $menus[$nama]->harga,
+                    'hargaSatuan' => $menu->harga,
+                    'statusItem' => $statusItem,
                 ]);
             }
 
-            $pesanan->update(['totalHarga' => $pesanan->hitungTotal()]); // 2x15000 + 5000 = 35000
+            $pesanan->update(['totalHarga' => $pesanan->hitungTotal()]);
         }
+
+        if ($metode) {
+            Pembayaran::firstOrCreate(
+                ['idPesanan' => $pesanan->idPesanan],
+                [
+                    'metode' => $metode,
+                    'statusPembayaran' => Pembayaran::BELUM_DIBAYAR,
+                    'buktiPembayaran' => $metode === Pembayaran::QRIS ? $bukti : null,
+                    'waktuUnggah' => $metode === Pembayaran::QRIS ? now() : null,
+                ]
+            );
+        }
+
+        return $pesanan;
+    }
+
+    // Salin gambar contoh bukti bayar ke storage publik
+    private function siapkanBukti(): string
+    {
+        $tujuan = 'uploads/bukti/contoh-bukti.png';
+        $sumber = database_path('seeders/assets/contoh-bukti.png');
+
+        if (is_file($sumber) && ! Storage::disk('public')->exists($tujuan)) {
+            Storage::disk('public')->put($tujuan, file_get_contents($sumber));
+        }
+
+        return $tujuan;
     }
 }
