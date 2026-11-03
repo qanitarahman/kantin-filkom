@@ -2,7 +2,8 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Mahasiswa\PemesananController;
+use App\Http\Controllers\Mahasiswa\PesananSayaController;
 use App\Http\Controllers\Penjual\AntreanController;
 use App\Http\Controllers\Penjual\MenuController;
 use App\Http\Controllers\Penjual\PesananMasukController;
@@ -19,7 +20,7 @@ Route::get('/', function () {
     }
 
     return redirect()->route(
-        Auth::user()->peran === Akun::PERAN_PENJUAL ? 'penjual.pesanan.index' : 'mahasiswa.dashboard'
+        Auth::user()->peran === Akun::PERAN_PENJUAL ? 'penjual.pesanan.index' : 'mahasiswa.menu'
     );
 });
 
@@ -46,7 +47,17 @@ Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->
 // Area Mahasiswa
 Route::middleware(['auth', EnsurePeran::class . ':' . Akun::PERAN_MAHASISWA])
     ->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'mahasiswa'])->name('dashboard');
+        // Pilih kantin & menu, buat pesanan (UI-01)
+        Route::get('/menu', [PemesananController::class, 'pilihMenu'])->name('menu');
+        Route::post('/pesanan', [PemesananController::class, 'simpan'])->name('pesanan.store');
+
+        // Status pesanan (UI-05), tindak lanjut stok habis (UI-03), pembayaran (UI-06)
+        Route::get('/pesanan', [PesananSayaController::class, 'index'])->name('pesanan.index');
+        Route::get('/pesanan/daftar', [PesananSayaController::class, 'daftar'])->name('pesanan.daftar');
+        Route::post('/pesanan/{idPesanan}/batal', [PesananSayaController::class, 'batalkan'])->whereNumber('idPesanan')->name('pesanan.batal');
+        Route::post('/pesanan/{idPesanan}/pesan-ulang', [PesananSayaController::class, 'pesanUlang'])->whereNumber('idPesanan')->name('pesanan.ulang');
+        Route::get('/pesanan/{idPesanan}/pembayaran', [PesananSayaController::class, 'pembayaran'])->whereNumber('idPesanan')->name('pesanan.pembayaran');
+        Route::post('/pesanan/{idPesanan}/pembayaran', [PesananSayaController::class, 'simpanPembayaran'])->whereNumber('idPesanan')->name('pesanan.pembayaran.simpan');
     });
 
 // Area Penjual Kantin
