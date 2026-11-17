@@ -17,7 +17,6 @@ use Illuminate\View\View;
 
 class PemesananController extends Controller
 {
-    // UI-01: Pilih Kantin dan Menu (+ Menu Favorit, UC-11)
     public function pilihMenu(Request $request): View
     {
         $kantins = Kantin::orderBy('namaKantin')->get();
@@ -37,7 +36,6 @@ class PemesananController extends Controller
         ]);
     }
 
-    // PSC-04 simpanPesanan
     public function simpan(Request $request): RedirectResponse
     {
         $mahasiswa = $this->mahasiswa();
@@ -117,7 +115,6 @@ class PemesananController extends Controller
             ->with('status', "Pesanan #{$pesanan->nomorPesanan} berhasil dibuat. Menunggu penjual memeriksa ketersediaan menu.");
     }
 
-    // Format PSN-yyyymmdd-0001, urutan naik per hari
     private function buatNomor(): string
     {
         $tgl = now()->format('Ymd');
@@ -132,7 +129,6 @@ class PemesananController extends Controller
         return sprintf('PSN-%s-%04d', $tgl, $urutan);
     }
 
-    // UC-11: maks. 5 menu terlaris kantin ini dari pesanan "Telah Diambil"
     private function menuFavorit(Kantin $kantin): Collection
     {
         return DB::table('item_pesanans')

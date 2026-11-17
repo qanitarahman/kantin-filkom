@@ -11,9 +11,9 @@ return new class extends Migration
         Schema::create('pembayarans', function (Blueprint $table) {
             $table->increments('idPembayaran');
             $table->unsignedInteger('idPesanan')->unique();
-            $table->string('metode', 5);                          // Cash | QRIS
-            $table->string('statusPembayaran', 15)->default('Belum Dibayar'); // Belum Dibayar | Dibayar
-            $table->string('buktiPembayaran', 255)->nullable();   // wajib terisi jika QRIS
+            $table->string('metode', 5);
+            $table->string('statusPembayaran', 15)->default('Belum Dibayar');
+            $table->string('buktiPembayaran', 255)->nullable();
             $table->dateTime('waktuUnggah')->nullable();
             $table->dateTime('waktuKonfirmasi')->nullable();
 

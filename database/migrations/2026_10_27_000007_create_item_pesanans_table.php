@@ -12,9 +12,8 @@ return new class extends Migration
             $table->increments('idItem');
             $table->unsignedInteger('idPesanan');
             $table->unsignedInteger('idMenu');
-            $table->unsignedTinyInteger('jumlah');                // 1-20
-            $table->integer('hargaSatuan');                       // salinan harga menu saat dipesan
-            // Belum Diperiksa | Tersedia | Tidak Tersedia
+            $table->unsignedTinyInteger('jumlah');
+            $table->integer('hargaSatuan');
             $table->string('statusItem', 15)->default('Belum Diperiksa');
 
             $table->foreign('idPesanan')->references('idPesanan')->on('pesanans')->cascadeOnDelete();

@@ -7,13 +7,12 @@ use App\Http\Controllers\Mahasiswa\PesananSayaController;
 use App\Http\Controllers\Penjual\AntreanController;
 use App\Http\Controllers\Penjual\MenuController;
 use App\Http\Controllers\Penjual\PesananMasukController;
+use App\Http\Controllers\Penjual\RekapController;
 use App\Http\Middleware\EnsurePeran;
 use App\Models\Akun;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-// Halaman awal: arahkan sesuai status login dan peran
-// (UI-14: penjual yang berhasil login membuka Pesanan Masuk)
 Route::get('/', function () {
     if (! Auth::check()) {
         return redirect()->route('login');
@@ -24,7 +23,6 @@ Route::get('/', function () {
     );
 });
 
-// Hanya untuk yang belum login
 Route::middleware('guest')->group(function () {
     // Nama 'login' dipakai Laravel untuk mengarahkan tamu yang belum login
     Route::get('/login', fn () => redirect()->route('login.mahasiswa'))->name('login');
@@ -44,14 +42,11 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
 
-// Area Mahasiswa
 Route::middleware(['auth', EnsurePeran::class . ':' . Akun::PERAN_MAHASISWA])
     ->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
-        // Pilih kantin & menu, buat pesanan (UI-01)
         Route::get('/menu', [PemesananController::class, 'pilihMenu'])->name('menu');
         Route::post('/pesanan', [PemesananController::class, 'simpan'])->name('pesanan.store');
 
-        // Status pesanan (UI-05), tindak lanjut stok habis (UI-03), pembayaran (UI-06)
         Route::get('/pesanan', [PesananSayaController::class, 'index'])->name('pesanan.index');
         Route::get('/pesanan/daftar', [PesananSayaController::class, 'daftar'])->name('pesanan.daftar');
         Route::post('/pesanan/{idPesanan}/batal', [PesananSayaController::class, 'batalkan'])->whereNumber('idPesanan')->name('pesanan.batal');
@@ -60,16 +55,13 @@ Route::middleware(['auth', EnsurePeran::class . ':' . Akun::PERAN_MAHASISWA])
         Route::post('/pesanan/{idPesanan}/pembayaran', [PesananSayaController::class, 'simpanPembayaran'])->whereNumber('idPesanan')->name('pesanan.pembayaran.simpan');
     });
 
-// Area Penjual Kantin
 Route::middleware(['auth', EnsurePeran::class . ':' . Akun::PERAN_PENJUAL])
     ->prefix('penjual')->name('penjual.')->group(function () {
-        // Pesanan Masuk (UI-02, UC-02)
         Route::get('/pesanan', [PesananMasukController::class, 'index'])->name('pesanan.index');
         Route::get('/pesanan/daftar', [PesananMasukController::class, 'daftar'])->name('pesanan.daftar');
         Route::post('/pesanan/item/{idItem}/status', [PesananMasukController::class, 'tandaiItem'])->whereNumber('idItem')->name('pesanan.item');
         Route::post('/pesanan/{idPesanan}/terima', [PesananMasukController::class, 'terima'])->whereNumber('idPesanan')->name('pesanan.terima');
 
-        // Antrean (UI-10), Kelola Status (UI-04), Konfirmasi Pengambilan (UI-07)
         Route::get('/antrean', [AntreanController::class, 'index'])->name('antrean.index');
         Route::get('/antrean/{idPesanan}', [AntreanController::class, 'kelola'])->whereNumber('idPesanan')->name('antrean.kelola');
         Route::post('/antrean/{idPesanan}/status', [AntreanController::class, 'ubahStatus'])->whereNumber('idPesanan')->name('antrean.status');
@@ -77,7 +69,9 @@ Route::middleware(['auth', EnsurePeran::class . ':' . Akun::PERAN_PENJUAL])
         Route::post('/antrean/{idPesanan}/pembayaran', [AntreanController::class, 'konfirmasiPembayaran'])->whereNumber('idPesanan')->name('antrean.pembayaran');
         Route::post('/antrean/{idPesanan}/ambil', [AntreanController::class, 'konfirmasiPengambilan'])->whereNumber('idPesanan')->name('antrean.ambil');
 
-        // Kelola menu (UI-09)
+        // Rekap transaksi harian (UI-08)
+        Route::get('/rekap', [RekapController::class, 'index'])->name('rekap.index');
+
         Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
         Route::post('/menu', [MenuController::class, 'store'])->name('menu.store');
         Route::post('/menu/{idMenu}/ubah', [MenuController::class, 'update'])->whereNumber('idMenu')->name('menu.update');

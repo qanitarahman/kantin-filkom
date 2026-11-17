@@ -13,8 +13,8 @@ return new class extends Migration
             $table->unsignedInteger('idPenjual')->unique();
             $table->string('namaKantin', 100);
             $table->time('jamBuka');
-            $table->time('jamTutup');                             // harus > jamBuka (validasi di aplikasi)
-            $table->string('gambarQris', 255);                    // JPG/PNG maks. 2 MB
+            $table->time('jamTutup');
+            $table->string('gambarQris', 255);
 
             $table->foreign('idPenjual')->references('idPenjual')->on('penjual_kantins');
         });

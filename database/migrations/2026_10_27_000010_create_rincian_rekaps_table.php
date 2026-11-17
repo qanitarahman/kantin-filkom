@@ -12,8 +12,8 @@ return new class extends Migration
             $table->increments('idRincian');
             $table->unsignedInteger('idRekap');
             $table->unsignedInteger('idMenu');
-            $table->integer('jumlahTerjual');                     // minimal 1
-            $table->integer('pemasukan');                         // jumlahTerjual x harga satuan
+            $table->integer('jumlahTerjual');
+            $table->integer('pemasukan');
 
             $table->foreign('idRekap')->references('idRekap')->on('rekaps')->cascadeOnDelete();
             $table->foreign('idMenu')->references('idMenu')->on('menus');

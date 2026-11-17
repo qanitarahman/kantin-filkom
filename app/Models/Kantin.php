@@ -39,7 +39,6 @@ class Kantin extends Model
         return $this->hasMany(Rekap::class, 'idKantin', 'idKantin');
     }
 
-    // Antrean dapur: pesanan aktif terurut waktu pesan (paling awal di atas)
     public function pesananAktif(): HasMany
     {
         return $this->pesanans()

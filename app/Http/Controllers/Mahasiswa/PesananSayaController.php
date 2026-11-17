@@ -29,13 +29,11 @@ class PesananSayaController extends Controller
     // Untuk kembali ke aturan modul, isi dengan [Pesanan::DITERIMA] saja.
     private const STATUS_BAYAR = [Pesanan::DITERIMA, Pesanan::DIPROSES, Pesanan::SELESAI];
 
-    // ---------- UC-05 / UI-05: Status Pesanan Saya ----------
     public function index(): View
     {
         return view('mahasiswa.pesanan.index', $this->dataDaftar());
     }
 
-    // Dipanggil JavaScript tiap beberapa detik (notifikasi <= 5 detik)
     public function daftar(): JsonResponse
     {
         $data = $this->dataDaftar();
@@ -46,7 +44,6 @@ class PesananSayaController extends Controller
         ]);
     }
 
-    // ---------- UC-03 / UI-03: tindak lanjut item tidak tersedia ----------
     public function batalkan(int $idPesanan): RedirectResponse
     {
         $pesanan = $this->temukan($idPesanan);
@@ -78,7 +75,6 @@ class PesananSayaController extends Controller
             ->with('status', "Pesanan #{$pesanan->nomorPesanan} dibatalkan. Silakan pilih menu lagi.");
     }
 
-    // ---------- UC-06 / UI-06: Pembayaran Pesanan ----------
     public function pembayaran(int $idPesanan): View|RedirectResponse
     {
         $pesanan = $this->temukan($idPesanan);
@@ -95,7 +91,6 @@ class PesananSayaController extends Controller
         ]);
     }
 
-    // PSC-12 simpanMetode + PSC-13 simpanBukti
     public function simpanPembayaran(Request $request, int $idPesanan): RedirectResponse
     {
         $pesanan = $this->temukan($idPesanan);
@@ -169,7 +164,6 @@ class PesananSayaController extends Controller
             ->with('status', 'Bukti pembayaran QRIS tersimpan. Menunggu konfirmasi penjual.');
     }
 
-    // ---------- Pembantu ----------
     private function mahasiswa(): Mahasiswa
     {
         $mahasiswa = Auth::user()->mahasiswa;
@@ -178,7 +172,6 @@ class PesananSayaController extends Controller
         return $mahasiswa;
     }
 
-    // Pesanan milik akun lain -> tidak ditemukan (akses ditolak)
     private function temukan(int $idPesanan): Pesanan
     {
         return $this->mahasiswa()->pesanans()
@@ -187,7 +180,6 @@ class PesananSayaController extends Controller
             ->firstOrFail();
     }
 
-    // Tindak lanjut hanya jika penjual sudah menandai ada item tidak tersedia
     private function perluTindakLanjut(Pesanan $pesanan): bool
     {
         return $pesanan->status === Pesanan::MENUNGGU_VERIFIKASI

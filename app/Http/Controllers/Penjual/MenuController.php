@@ -79,7 +79,6 @@ class MenuController extends Controller
         return redirect()->route('penjual.menu.index')->with('status', 'Menu berhasil diperbarui.');
     }
 
-    // "Hapus" = nonaktifkan, supaya riwayat pesanan lama tetap valid
     public function destroy(int $idMenu): RedirectResponse
     {
         $menu = $this->temukanMenu($idMenu);
@@ -96,7 +95,6 @@ class MenuController extends Controller
         return $kantin;
     }
 
-    // Hanya menu aktif milik kantin sendiri; menu kantin lain -> 404
     private function temukanMenu(int $idMenu): Menu
     {
         return $this->kantin()->menuAktif()->where('idMenu', $idMenu)->firstOrFail();

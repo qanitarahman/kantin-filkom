@@ -12,8 +12,8 @@ return new class extends Migration
             $table->increments('idRekap');
             $table->unsignedInteger('idKantin');
             $table->date('tanggal');
-            $table->integer('totalPesanan')->default(0);          // hanya pesanan Telah Diambil
-            $table->integer('totalPemasukan')->default(0);        // = pemasukanCash + pemasukanQris
+            $table->integer('totalPesanan')->default(0);
+            $table->integer('totalPemasukan')->default(0);
             $table->integer('pemasukanCash')->default(0);
             $table->integer('pemasukanQris')->default(0);
 

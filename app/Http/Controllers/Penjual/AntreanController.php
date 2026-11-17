@@ -25,7 +25,6 @@ class AntreanController extends Controller
     // Urutan status yang diizinkan (PSC-09 cekUrutanStatus)
     private const URUTAN = [Pesanan::DITERIMA, Pesanan::DIPROSES, Pesanan::SELESAI];
 
-    // ---------- UC-10 / UI-10: Antrean Pesanan ----------
     public function index(): View
     {
         $pesanans = $this->kantin()->pesanans()
@@ -38,7 +37,6 @@ class AntreanController extends Controller
         return view('penjual.antrean.index', compact('pesanans'));
     }
 
-    // ---------- UC-04 / UI-04: Kelola Status Pesanan ----------
     public function kelola(int $idPesanan): View|RedirectResponse
     {
         $pesanan = $this->temukan($idPesanan);
@@ -55,7 +53,6 @@ class AntreanController extends Controller
         return view('penjual.antrean.kelola', compact('pesanan'));
     }
 
-    // PSC-10 ubahStatusPesanan
     public function ubahStatus(Request $request, int $idPesanan): RedirectResponse
     {
         $data = $request->validate([
@@ -79,7 +76,6 @@ class AntreanController extends Controller
         return $kembali->with('status', "Status pesanan #{$pesanan->nomorPesanan} diubah menjadi {$data['status']}.");
     }
 
-    // ---------- UC-07 / UI-07: Konfirmasi Pembayaran dan Pengambilan ----------
     public function pengambilan(int $idPesanan): View|RedirectResponse
     {
         $pesanan = $this->temukan($idPesanan);
@@ -95,7 +91,6 @@ class AntreanController extends Controller
         ]);
     }
 
-    // PSC-14 updateStatusBayar
     public function konfirmasiPembayaran(int $idPesanan): RedirectResponse
     {
         $pesanan = $this->temukan($idPesanan);
@@ -120,7 +115,6 @@ class AntreanController extends Controller
         return $kembali->with('status', 'Pembayaran dikonfirmasi (Dibayar).');
     }
 
-    // PSC-15 konfirmasiPengambilan
     public function konfirmasiPengambilan(int $idPesanan): RedirectResponse
     {
         $pesanan = $this->temukan($idPesanan);
@@ -140,7 +134,6 @@ class AntreanController extends Controller
             ->with('status', "Pesanan #{$pesanan->nomorPesanan} telah diambil. Transaksi selesai.");
     }
 
-    // ---------- Pembantu ----------
     private function kantin(): Kantin
     {
         $kantin = Auth::user()->penjualKantin?->kantin;
@@ -149,7 +142,6 @@ class AntreanController extends Controller
         return $kantin;
     }
 
-    // Pesanan kantin lain -> tidak ditemukan (akses ditolak)
     private function temukan(int $idPesanan): Pesanan
     {
         return $this->kantin()->pesanans()
@@ -158,7 +150,6 @@ class AntreanController extends Controller
             ->firstOrFail();
     }
 
-    // Hanya boleh maju tepat satu langkah
     private function urutanValid(string $sekarang, string $baru): bool
     {
         $i = array_search($sekarang, self::URUTAN, true);

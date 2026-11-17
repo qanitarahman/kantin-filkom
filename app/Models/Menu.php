@@ -42,7 +42,6 @@ class Menu extends Model
         $this->update(['statusKetersediaan' => $status]);
     }
 
-    // "Hapus" menu = nonaktifkan agar riwayat pesanan tetap valid
     public function hapus(): bool
     {
         return $this->update(['aktif' => false]);

@@ -11,10 +11,10 @@ return new class extends Migration
         Schema::create('akuns', function (Blueprint $table) {
             $table->increments('idAkun');
             $table->string('email', 100)->unique();
-            $table->string('kataSandiHash', 255);                 // bcrypt
-            $table->string('peran', 10);                          // Mahasiswa | Penjual
+            $table->string('kataSandiHash', 255);
+            $table->string('peran', 10);
             $table->integer('jumlahGagalLogin')->default(0);
-            $table->dateTime('waktuKunci')->nullable();           // terisi saat 5x gagal login
+            $table->dateTime('waktuKunci')->nullable();
         });
     }
 

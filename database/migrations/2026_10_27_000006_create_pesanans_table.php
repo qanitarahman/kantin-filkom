@@ -10,14 +10,13 @@ return new class extends Migration
     {
         Schema::create('pesanans', function (Blueprint $table) {
             $table->increments('idPesanan');
-            $table->string('nomorPesanan', 20)->unique();         // contoh: PSN-20261005-0015
+            $table->string('nomorPesanan', 20)->unique();
             $table->unsignedInteger('idMahasiswa');
             $table->unsignedInteger('idKantin');
             $table->dateTime('waktuPesan')->useCurrent();
-            // Menunggu Verifikasi | Diterima | Diproses | Selesai | Telah Diambil | Dibatalkan
             $table->string('status', 20)->default('Menunggu Verifikasi');
             $table->integer('totalHarga');
-            $table->dateTime('waktuPengambilan')->nullable();     // terisi saat Telah Diambil
+            $table->dateTime('waktuPengambilan')->nullable();
 
             $table->foreign('idMahasiswa')->references('idMahasiswa')->on('mahasiswas');
             $table->foreign('idKantin')->references('idKantin')->on('kantins');

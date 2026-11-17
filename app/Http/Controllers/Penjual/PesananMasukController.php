@@ -17,7 +17,6 @@ use Illuminate\View\View;
 
 class PesananMasukController extends Controller
 {
-    // UI-02: daftar pesanan "Menunggu Verifikasi" + panel Menu Terlaris (UC-12)
     public function index(): View
     {
         $kantin = $this->kantin();
@@ -32,7 +31,6 @@ class PesananMasukController extends Controller
         ]);
     }
 
-    // Dipanggil JavaScript tiap beberapa detik agar pesanan baru muncul <= 5 detik
     public function daftar(): JsonResponse
     {
         $pesanans = $this->pesananBaru($this->kantin());
@@ -45,7 +43,6 @@ class PesananMasukController extends Controller
         ]);
     }
 
-    // PSC-05 updateStatusItem: tandai satu item Tersedia / Tidak Tersedia
     public function tandaiItem(Request $request, int $idItem): RedirectResponse
     {
         $kantin = $this->kantin();
@@ -72,7 +69,6 @@ class PesananMasukController extends Controller
         return redirect(route('penjual.pesanan.index') . '#pesanan-' . $item->idPesanan);
     }
 
-    // PSC-06 konfirmasiPesanan: "Terima Pesanan"
     public function terima(int $idPesanan): RedirectResponse
     {
         $kantin = $this->kantin();
@@ -118,7 +114,6 @@ class PesananMasukController extends Controller
         return $kantin;
     }
 
-    // Pesanan terlama di atas
     private function pesananBaru(Kantin $kantin): Collection
     {
         return $kantin->pesanans()
@@ -129,7 +124,6 @@ class PesananMasukController extends Controller
             ->get();
     }
 
-    // Pesanan yang masih punya item "Belum Diperiksa" = pesanan baru yang perlu diverifikasi
     private function jumlahBaru(Collection $pesanans): int
     {
         return $pesanans
@@ -137,7 +131,6 @@ class PesananMasukController extends Controller
             ->count();
     }
 
-    // Sidik jari daftar: berubah jika ada pesanan baru/hilang atau status item berubah
     private function tanda(Collection $pesanans): string
     {
         return md5($pesanans->map(
@@ -145,7 +138,6 @@ class PesananMasukController extends Controller
         )->implode(';'));
     }
 
-    // UC-12 / PSC getMenuTerlaris: maks. 5, hanya dari pesanan "Telah Diambil"
     private function menuTerlaris(Kantin $kantin): Collection
     {
         return DB::table('item_pesanans')

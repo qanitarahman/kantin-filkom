@@ -7,10 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Membatasi halaman berdasarkan peran akun (Mahasiswa / Penjual).
- * Pemakaian di route: EnsurePeran::class . ':Mahasiswa'
- */
 class EnsurePeran
 {
     public function handle(Request $request, Closure $next, string $peran): Response

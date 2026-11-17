@@ -27,7 +27,6 @@ class Akun extends Authenticatable
         'waktuKunci' => 'datetime',
     ];
 
-    // Autentikasi memakai kolom kataSandiHash, bukan "password"
     public function getAuthPassword()
     {
         return $this->kataSandiHash;
@@ -38,7 +37,6 @@ class Akun extends Authenticatable
         return 'kataSandiHash';
     }
 
-    // Tabel akuns tidak punya kolom remember_token
     public function getRememberTokenName()
     {
         return '';
